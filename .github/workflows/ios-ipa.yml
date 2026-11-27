@@ -8,8 +8,8 @@ on:
       runner:
         description: 'Tipo de Mac do GitHub'
         type: choice
-        default: macos-15-intel
-        options: [macos-15-intel, macos-15, macos-26, macos-latest]
+        default: macos-15
+        options: [macos-15, macos-26, macos-latest]
   push:
     branches: [main]
     paths-ignore: ['**.md']
@@ -23,9 +23,10 @@ concurrency:
 
 jobs:
   build:
-    # Os Macs ARM (macos-latest) estavam sem vaga; os Intel costumam ter fila menor.
-    # Para trocar sem editar o arquivo: Actions > Run workflow > escolha o runner.
-    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
+    # Só Macs ARM padrão: gratuitos em repositório público.
+    # NÃO usar macos-*-intel nem runners "large": exigem cobrança.
+    # Se a fila estiver cheia, rode de novo mais tarde ou escolha outro em Actions > Run workflow.
+    runs-on: ${{ inputs.runner || 'macos-15' }}
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
