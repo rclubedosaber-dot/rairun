@@ -3,7 +3,13 @@
 name: iOS IPA (sem assinatura)
 
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: 'Tipo de Mac do GitHub'
+        type: choice
+        default: macos-15-intel
+        options: [macos-15-intel, macos-15, macos-26, macos-latest]
   push:
     branches: [main]
     paths-ignore: ['**.md']
@@ -17,8 +23,10 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-latest
-    timeout-minutes: 60
+    # Os Macs ARM (macos-latest) estavam sem vaga; os Intel costumam ter fila menor.
+    # Para trocar sem editar o arquivo: Actions > Run workflow > escolha o runner.
+    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
 
@@ -27,8 +35,12 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Versão do Xcode
-        run: xcodebuild -version
+      - name: Usar o Xcode mais novo instalado
+        run: |
+          ls -d /Applications/Xcode*.app || true
+          NEWEST=$(ls -d /Applications/Xcode_*.app 2>/dev/null | grep -v -i beta | sort -V | tail -n1)
+          if [ -n "$NEWEST" ]; then sudo xcode-select -s "$NEWEST/Contents/Developer"; fi
+          xcodebuild -version
 
       - name: Instalar dependências
         run: npm ci
