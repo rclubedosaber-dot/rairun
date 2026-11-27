@@ -8,8 +8,8 @@ on:
       runner:
         description: 'Tipo de Mac do GitHub'
         type: choice
-        default: macos-15
-        options: [macos-15, macos-26, macos-latest]
+        default: macos-latest
+        options: [macos-latest, macos-26]
   push:
     branches: [main]
     paths-ignore: ['**.md']
@@ -26,7 +26,8 @@ jobs:
     # Só Macs ARM padrão: gratuitos em repositório público.
     # NÃO usar macos-*-intel nem runners "large": exigem cobrança.
     # Se a fila estiver cheia, rode de novo mais tarde ou escolha outro em Actions > Run workflow.
-    runs-on: ${{ inputs.runner || 'macos-15' }}
+    # (27/11/2026: macos-15 e macos-15-intel foram recusados por cobrança; macos-latest foi aceito.)
+    runs-on: ${{ inputs.runner || 'macos-latest' }}
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
