@@ -1,15 +1,22 @@
 {
   "expo": {
-    "name": "rairun",
+    "name": "RaiRun",
     "slug": "rairun",
-    "version": "1.0.0",
+    "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": false,
+      "bundleIdentifier": "com.rclubedosaber.rairun",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "O RaiRun usa o GPS para calcular seu pace durante a corrida.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "O RaiRun usa o GPS com a tela bloqueada para continuar orientando seu ritmo durante a corrida.",
+        "UIBackgroundModes": ["location", "audio"]
+      }
     },
     "android": {
+      "package": "com.rclubedosaber.rairun",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -20,6 +27,22 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "O RaiRun usa o GPS para calcular seu pace durante a corrida.",
+          "locationAlwaysAndWhenInUsePermission": "O RaiRun usa o GPS com a tela bloqueada para continuar orientando seu ritmo durante a corrida.",
+          "isIosBackgroundLocationEnabled": true
+        }
+      ]
+    ]
   }
 }
