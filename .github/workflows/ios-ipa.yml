@@ -1,0 +1,84 @@
+# Compila o RaiRun para iPhone num Mac do GitHub (grátis em repositório público)
+# e gera um .ipa SEM assinatura. Quem assina é o AltStore, com o seu Apple ID.
+name: iOS IPA (sem assinatura)
+
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths-ignore: ['**.md']
+
+permissions:
+  contents: write # para publicar o .ipa como "Release"
+
+concurrency:
+  group: ios-ipa
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Versão do Xcode
+        run: xcodebuild -version
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Gerar projeto iOS nativo (expo prebuild)
+        run: npx expo prebuild --platform ios --clean --no-install
+
+      - name: Instalar pods
+        run: cd ios && pod install
+
+      - name: Compilar (sem assinatura)
+        run: |
+          WORKSPACE=$(ls -d ios/*.xcworkspace | head -n1)
+          SCHEME=$(basename "$WORKSPACE" .xcworkspace)
+          echo "Workspace: $WORKSPACE  Scheme: $SCHEME"
+          set -o pipefail
+          xcodebuild \
+            -workspace "$WORKSPACE" \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build | tail -n 80
+
+      - name: Empacotar .ipa
+        run: |
+          APP=$(ls -d build/Build/Products/Release-iphoneos/*.app | head -n1)
+          echo "App: $APP"
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -qry RaiRun.ipa Payload
+          ls -lh RaiRun.ipa
+
+      - name: Guardar .ipa (artefato)
+        uses: actions/upload-artifact@v4
+        with:
+          name: RaiRun-ipa
+          path: RaiRun.ipa
+          retention-days: 14
+
+      - name: Publicar .ipa como Release (para baixar direto no iPhone)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="build-${{ github.run_number }}"
+          gh release create "$TAG" RaiRun.ipa \
+            --title "RaiRun build ${{ github.run_number }}" \
+            --notes "IPA sem assinatura. Instale pelo AltStore (Minhas Apps > +)." \
+            --prerelease
